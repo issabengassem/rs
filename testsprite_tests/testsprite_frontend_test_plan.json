@@ -1,0 +1,770 @@
+[
+  {
+    "id": "TC001",
+    "title": "Complete a client booking with notes",
+    "description": "A signed-in client can select a service, choose a date and available time slot, add notes, and confirm an appointment successfully.",
+    "category": "Appointment Booking",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /login"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the email field with {{LOGIN_USER}}"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the password field with {{LOGIN_PASSWORD}}"
+      },
+      {
+        "type": "action",
+        "description": "Submit the login form"
+      },
+      {
+        "type": "action",
+        "description": "Navigate to /rendez-vous/new"
+      },
+      {
+        "type": "action",
+        "description": "Select a service"
+      },
+      {
+        "type": "action",
+        "description": "Pick an appointment date"
+      },
+      {
+        "type": "action",
+        "description": "Choose an available time slot"
+      },
+      {
+        "type": "action",
+        "description": "Add booking notes"
+      },
+      {
+        "type": "action",
+        "description": "Confirm the appointment"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify a booking confirmation is visible"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the new appointment is recorded"
+      }
+    ],
+    "priority": "High"
+  },
+  {
+    "id": "TC002",
+    "title": "Sign in and complete a salon appointment booking",
+    "description": "A client can log in, choose a service, date, and time slot, confirm the appointment, and see it in their appointments list.",
+    "category": "User Authentication",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /login"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the email field with {{LOGIN_USER}}"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the password field with {{LOGIN_PASSWORD}}"
+      },
+      {
+        "type": "action",
+        "description": "Submit the login form"
+      },
+      {
+        "type": "action",
+        "description": "Navigate to /rendez-vous/new"
+      },
+      {
+        "type": "action",
+        "description": "Select a service"
+      },
+      {
+        "type": "action",
+        "description": "Fill a valid date into the date field"
+      },
+      {
+        "type": "action",
+        "description": "Select a valid time slot"
+      },
+      {
+        "type": "action",
+        "description": "Confirm the appointment"
+      },
+      {
+        "type": "action",
+        "description": "Navigate to /mes-rendez-vous"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the new appointment is displayed in the appointments list"
+      }
+    ],
+    "priority": "High"
+  },
+  {
+    "id": "TC003",
+    "title": "Browse salons and open a salon detail page",
+    "description": "An anonymous visitor can search the salon directory by location or service and open a salon detail page to continue exploring.",
+    "category": "Appointment Booking",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /salons"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the city filter with a valid city"
+      },
+      {
+        "type": "action",
+        "description": "Select a service category"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify matching salons are displayed"
+      },
+      {
+        "type": "action",
+        "description": "Open a salon detail page from the results"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the salon detail page is displayed"
+      }
+    ],
+    "priority": "High"
+  },
+  {
+    "id": "TC004",
+    "title": "Browse and narrow the salon directory",
+    "description": "An anonymous visitor can search and filter salons by city and service category and see matching results.",
+    "category": "Salon Exploration & Filtering",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /salons"
+      },
+      {
+        "type": "action",
+        "description": "Type a keyword into the salon search field"
+      },
+      {
+        "type": "action",
+        "description": "Select a city from the location filter"
+      },
+      {
+        "type": "action",
+        "description": "Select one or more service categories"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify matching salon results are displayed"
+      }
+    ],
+    "priority": "High"
+  },
+  {
+    "id": "TC005",
+    "title": "Start booking from a salon detail page",
+    "description": "An anonymous visitor can move from salon discovery into the booking entry point from a salon detail page.",
+    "category": "Appointment Booking",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /salons"
+      },
+      {
+        "type": "action",
+        "description": "Open a salon detail page from the results"
+      },
+      {
+        "type": "action",
+        "description": "Click the booking entry point on the salon detail page"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the booking experience is shown or the user is guided to sign in before booking"
+      }
+    ],
+    "priority": "High"
+  },
+  {
+    "id": "TC006",
+    "title": "Open a salon from the directory",
+    "description": "An anonymous visitor can open a salon from the directory and reach its detail page.",
+    "category": "Salon Exploration & Filtering",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /salons"
+      },
+      {
+        "type": "action",
+        "description": "Type a keyword into the salon search field"
+      },
+      {
+        "type": "action",
+        "description": "Select a city from the location filter"
+      },
+      {
+        "type": "action",
+        "description": "Open a salon from the matching results"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the salon detail page is displayed"
+      }
+    ],
+    "priority": "High"
+  },
+  {
+    "id": "TC007",
+    "title": "Cancel an upcoming appointment",
+    "description": "A signed-in client can cancel an upcoming reservation after confirming the cancellation in the modal.",
+    "category": "Appointment Management",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /login"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the email field with {{LOGIN_USER}}"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the password field with {{LOGIN_PASSWORD}}"
+      },
+      {
+        "type": "action",
+        "description": "Submit the login form"
+      },
+      {
+        "type": "action",
+        "description": "Navigate to /mes-rendez-vous"
+      },
+      {
+        "type": "action",
+        "description": "Start cancellation for an upcoming appointment"
+      },
+      {
+        "type": "action",
+        "description": "Confirm the cancellation"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the appointment is marked as cancelled"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the cancellation confirmation modal closes"
+      }
+    ],
+    "priority": "High"
+  },
+  {
+    "id": "TC008",
+    "title": "Register a new salon as an owner",
+    "description": "A salon owner can submit the salon registration flow and see the new salon appear in their management area.",
+    "category": "Salon Exploration & Filtering",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /login"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the email field with {{LOGIN_USER}}"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the password field with {{LOGIN_PASSWORD}}"
+      },
+      {
+        "type": "action",
+        "description": "Submit the login form"
+      },
+      {
+        "type": "action",
+        "description": "Navigate to /proposer-salon"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the required salon details"
+      },
+      {
+        "type": "action",
+        "description": "Submit the salon registration form"
+      },
+      {
+        "type": "action",
+        "description": "Navigate to /mes-salons"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the newly registered salon is displayed in the owner salon list"
+      }
+    ],
+    "priority": "High"
+  },
+  {
+    "id": "TC009",
+    "title": "Sign in with valid credentials",
+    "description": "A returning user can log in with valid credentials and access the authenticated area for their role.",
+    "category": "Authentication",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /login"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the email field with {{LOGIN_USER}}"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the password field with {{LOGIN_PASSWORD}}"
+      },
+      {
+        "type": "action",
+        "description": "Submit the login form"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the authenticated experience is shown"
+      }
+    ],
+    "priority": "High"
+  },
+  {
+    "id": "TC010",
+    "title": "Register a client account",
+    "description": "A new user can create a client account through the registration form and reach the authenticated client experience.",
+    "category": "Authentication",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /register"
+      },
+      {
+        "type": "action",
+        "description": "Select the client account type"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the required registration details"
+      },
+      {
+        "type": "action",
+        "description": "Submit the registration form"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the client account is created"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the authenticated experience is shown"
+      }
+    ],
+    "priority": "High"
+  },
+  {
+    "id": "TC011",
+    "title": "Register an owner account",
+    "description": "A new user can create a salon owner account through the registration form and reach the owner experience.",
+    "category": "Authentication",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /register"
+      },
+      {
+        "type": "action",
+        "description": "Select the owner account type"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the required registration details"
+      },
+      {
+        "type": "action",
+        "description": "Submit the registration form"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the owner account is created"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the authenticated owner experience is shown"
+      }
+    ],
+    "priority": "High"
+  },
+  {
+    "id": "TC012",
+    "title": "Create a client account",
+    "description": "A new user can register a client account with valid personal details and password confirmation.",
+    "category": "User Authentication",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /register"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the first name field with a new client name"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the last name field with a new client surname"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the email field with a new client email"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the phone number field with a valid phone number"
+      },
+      {
+        "type": "action",
+        "description": "Choose the client role"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the password field with a valid password"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the password confirmation field with the same password"
+      },
+      {
+        "type": "action",
+        "description": "Agree to the terms"
+      },
+      {
+        "type": "action",
+        "description": "Submit the registration form"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify account creation success is shown"
+      }
+    ],
+    "priority": "High"
+  },
+  {
+    "id": "TC013",
+    "title": "Create an owner account",
+    "description": "A new user can register an owner account and enter the authenticated owner experience afterward.",
+    "category": "User Authentication",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /register"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the first name field with a new owner name"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the last name field with a new owner surname"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the email field with a new owner email"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the phone number field with a valid phone number"
+      },
+      {
+        "type": "action",
+        "description": "Choose the owner role"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the password field with a valid password"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the password confirmation field with the same password"
+      },
+      {
+        "type": "action",
+        "description": "Agree to the terms"
+      },
+      {
+        "type": "action",
+        "description": "Submit the registration form"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify account creation success is shown"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify access to the authenticated owner experience is available"
+      }
+    ],
+    "priority": "High"
+  },
+  {
+    "id": "TC014",
+    "title": "Register a new salon and review it in my salons",
+    "description": "A salon owner can register a new salon and then find it listed in their salon dashboard.",
+    "category": "Salon Owner Portal",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /login"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the email field with {{LOGIN_USER}}"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the password field with {{LOGIN_PASSWORD}}"
+      },
+      {
+        "type": "action",
+        "description": "Submit the login form"
+      },
+      {
+        "type": "action",
+        "description": "Navigate to /proposer-salon"
+      },
+      {
+        "type": "action",
+        "description": "Enter the salon registration details"
+      },
+      {
+        "type": "action",
+        "description": "Submit the salon registration"
+      },
+      {
+        "type": "action",
+        "description": "Navigate to /mes-salons"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the newly registered salon appears in the owner listings"
+      }
+    ],
+    "priority": "High"
+  },
+  {
+    "id": "TC015",
+    "title": "Filter appointments by status",
+    "description": "A client can filter their appointments by status and see the list update accordingly.",
+    "category": "User Authentication",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /login"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the email field with {{LOGIN_USER}}"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the password field with {{LOGIN_PASSWORD}}"
+      },
+      {
+        "type": "action",
+        "description": "Submit the login form"
+      },
+      {
+        "type": "action",
+        "description": "Navigate to /mes-rendez-vous"
+      },
+      {
+        "type": "action",
+        "description": "Select a status filter"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the appointments list reflects the selected status"
+      }
+    ],
+    "priority": "High"
+  },
+  {
+    "id": "TC016",
+    "title": "View appointment status groups",
+    "description": "A signed-in client can open their appointments page and switch between status filters to review reservations.",
+    "category": "Appointment Management",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /login"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the email field with {{LOGIN_USER}}"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the password field with {{LOGIN_PASSWORD}}"
+      },
+      {
+        "type": "action",
+        "description": "Submit the login form"
+      },
+      {
+        "type": "action",
+        "description": "Navigate to /mes-rendez-vous"
+      },
+      {
+        "type": "action",
+        "description": "Select the confirmed status filter"
+      },
+      {
+        "type": "action",
+        "description": "Select the pending status filter"
+      },
+      {
+        "type": "action",
+        "description": "Select the cancelled status filter"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify appointment lists are shown for the selected statuses"
+      }
+    ],
+    "priority": "High"
+  },
+  {
+    "id": "TC017",
+    "title": "Compare salons on the homepage",
+    "description": "An anonymous visitor can browse featured salons on the homepage and use search or filters to compare results.",
+    "category": "Salon Exploration & Filtering",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /home"
+      },
+      {
+        "type": "action",
+        "description": "Scroll to the featured salons section"
+      },
+      {
+        "type": "action",
+        "description": "Apply a search or filter criterion to the listings"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify salon listings update to reflect the selected criteria"
+      }
+    ],
+    "priority": "High"
+  },
+  {
+    "id": "TC018",
+    "title": "Open an owned salon from the owner dashboard",
+    "description": "A salon owner can browse their registered salons and open one to review its management view.",
+    "category": "Salon Owner Portal",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /login"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the email field with {{LOGIN_USER}}"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the password field with {{LOGIN_PASSWORD}}"
+      },
+      {
+        "type": "action",
+        "description": "Submit the login form"
+      },
+      {
+        "type": "action",
+        "description": "Navigate to /mes-salons"
+      },
+      {
+        "type": "action",
+        "description": "Open a salon listing from the owner dashboard"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the salon management view is displayed"
+      }
+    ],
+    "priority": "High"
+  },
+  {
+    "id": "TC019",
+    "title": "Review owned salons",
+    "description": "A salon owner can open their salon management dashboard and see the salons they manage.",
+    "category": "Salon Exploration & Filtering",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /login"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the email field with {{LOGIN_USER}}"
+      },
+      {
+        "type": "action",
+        "description": "Fill in the password field with {{LOGIN_PASSWORD}}"
+      },
+      {
+        "type": "action",
+        "description": "Submit the login form"
+      },
+      {
+        "type": "action",
+        "description": "Navigate to /mes-salons"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify owned salons are displayed"
+      }
+    ],
+    "priority": "High"
+  },
+  {
+    "id": "TC020",
+    "title": "View salon details and reviews",
+    "description": "An anonymous visitor can inspect a salon’s services, pricing, hours, location, photos, and public reviews.",
+    "category": "Salon Details & Reviews",
+    "steps": [
+      {
+        "type": "action",
+        "description": "Navigate to /salons"
+      },
+      {
+        "type": "action",
+        "description": "Open a salon from the results"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify the salon detail page displays service information, operating hours, and location details"
+      },
+      {
+        "type": "assertion",
+        "description": "Verify public reviews are displayed"
+      }
+    ],
+    "priority": "Medium"
+  }
+]

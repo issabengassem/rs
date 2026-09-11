@@ -76,3 +76,5 @@ uploads/
 # Package manager lock files (optional - uncomment if needed)
 # frontend/package-lock.json
 # frontend/yarn.lock
+testsprite_tests/tmp/
+testsprite_tests/tmp/config.json
