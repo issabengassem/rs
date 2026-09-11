@@ -3,6 +3,7 @@ package com.example.backend.services;
 import com.example.backend.dtos.ServiceDTO;
 import com.example.backend.entities.Salon;
 import com.example.backend.entities.Service;
+import com.example.backend.exceptions.ResourceNotFoundException;
 import com.example.backend.repositories.SalonRepository;
 import com.example.backend.repositories.ServiceRepository;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -26,13 +27,13 @@ public class ServiceService {
 
     public ServiceDTO getServiceById(Long id) {
         Service service = serviceRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Service not found with id: " + id));
+                .orElseThrow(() -> new ResourceNotFoundException("Service not found with id: " + id));
         return convertToDTO(service);
     }
 
     public ServiceDTO createService(ServiceDTO serviceDTO) {
         Salon salon = salonRepository.findById(serviceDTO.getSalonId())
-                .orElseThrow(() -> new RuntimeException("Salon not found with id: " + serviceDTO.getSalonId()));
+                .orElseThrow(() -> new ResourceNotFoundException("Salon not found with id: " + serviceDTO.getSalonId()));
 
         Service service = convertToEntity(serviceDTO, salon);
         Service savedService = serviceRepository.save(service);
@@ -41,7 +42,7 @@ public class ServiceService {
 
     public ServiceDTO updateService(Long id, ServiceDTO serviceDTO) {
         Service service = serviceRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Service not found with id: " + id));
+                .orElseThrow(() -> new ResourceNotFoundException("Service not found with id: " + id));
 
         service.setName(serviceDTO.getName());
         service.setDescription(serviceDTO.getDescription());
@@ -54,12 +55,15 @@ public class ServiceService {
 
     public void deleteService(Long id) {
         if (!serviceRepository.existsById(id)) {
-            throw new RuntimeException("Service not found with id: " + id);
+            throw new ResourceNotFoundException("Service not found with id: " + id);
         }
         serviceRepository.deleteById(id);
     }
 
     public List<ServiceDTO> getServicesBySalon(Long salonId) {
+        if (!salonRepository.existsById(salonId)) {
+            throw new ResourceNotFoundException("Salon not found with id: " + salonId);
+        }
         return serviceRepository.findBySalonId(salonId).stream()
                 .map(this::convertToDTO)
                 .collect(Collectors.toList());

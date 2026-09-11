@@ -88,9 +88,15 @@ public class ReviewController {
         try {
             Long userId = getAuthenticatedUserId();
             boolean hasReviewed = reviewService.hasUserReviewedSalon(userId, salonId);
-            return ResponseEntity.ok(Map.of("hasReviewed", hasReviewed));
+            return ResponseEntity.ok(Map.of(
+                    "reviewed", hasReviewed,
+                    "hasReviewed", hasReviewed
+            ));
         } catch (Exception e) {
-            return ResponseEntity.ok(Map.of("hasReviewed", false));
+            return ResponseEntity.ok(Map.of(
+                    "reviewed", false,
+                    "hasReviewed", false
+            ));
         }
     }
 

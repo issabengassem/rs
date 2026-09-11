@@ -1,0 +1,25 @@
+{
+  "$schema": "https://raw.githubusercontent.com/TestSprite/testsprite-cli/v0.10.0/schemas/plan.schema.json",
+  "projectId": "65ec9737-54d0-4de0-b4ac-88ff24a2f6e9",
+  "type": "frontend",
+  "name": "Client sign in reaches salon directory",
+  "description": "A registered client can sign in and reach the public salon directory.",
+  "planSteps": [
+    {
+      "type": "action",
+      "description": "Navigate to /login"
+    },
+    {
+      "type": "action",
+      "description": "Fill Email with example@gmail.com and Mot de passe with password123"
+    },
+    {
+      "type": "action",
+      "description": "Click the Se connecter button"
+    },
+    {
+      "type": "assertion",
+      "description": "Verify the browser navigates to /salons and the login page does not show Failed to fetch"
+    }
+  ]
+}

@@ -5,6 +5,7 @@ import com.example.backend.entities.Appointment;
 import com.example.backend.entities.Salon;
 import com.example.backend.entities.Service;
 import com.example.backend.entities.User;
+import com.example.backend.exceptions.ResourceNotFoundException;
 import com.example.backend.repositories.AppointmentRepository;
 import com.example.backend.repositories.SalonRepository;
 import com.example.backend.repositories.ServiceRepository;
@@ -41,23 +42,23 @@ public class AppointmentService {
 
     public AppointmentDTO getAppointmentById(Long id) {
         Appointment appointment = appointmentRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Appointment not found with id: " + id));
+                .orElseThrow(() -> new ResourceNotFoundException("Appointment not found with id: " + id));
         return convertToDTO(appointment);
     }
 
     public AppointmentDTO createAppointment(AppointmentDTO appointmentDTO) {
         User client = userRepository.findById(appointmentDTO.getClientId())
-                .orElseThrow(() -> new RuntimeException("Client not found with id: " + appointmentDTO.getClientId()));
+                .orElseThrow(() -> new ResourceNotFoundException("Client not found with id: " + appointmentDTO.getClientId()));
 
         if (client.getRole() != User.UserRole.CLIENT && client.getRole() != User.UserRole.OWNER) {
             throw new RuntimeException("User cannot create appointments");
         }
 
         Salon salon = salonRepository.findById(appointmentDTO.getSalonId())
-                .orElseThrow(() -> new RuntimeException("Salon not found with id: " + appointmentDTO.getSalonId()));
+                .orElseThrow(() -> new ResourceNotFoundException("Salon not found with id: " + appointmentDTO.getSalonId()));
 
         Service service = serviceRepository.findById(appointmentDTO.getServiceId())
-                .orElseThrow(() -> new RuntimeException("Service not found with id: " + appointmentDTO.getServiceId()));
+                .orElseThrow(() -> new ResourceNotFoundException("Service not found with id: " + appointmentDTO.getServiceId()));
 
         if (!service.getSalon().getId().equals(salon.getId())) {
             throw new RuntimeException("Service does not belong to the selected salon");
@@ -70,7 +71,7 @@ public class AppointmentService {
 
     public AppointmentDTO updateAppointmentStatus(Long id, Appointment.AppointmentStatus status) {
         Appointment appointment = appointmentRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Appointment not found with id: " + id));
+                .orElseThrow(() -> new ResourceNotFoundException("Appointment not found with id: " + id));
 
         appointment.setStatus(status);
         Appointment updatedAppointment = appointmentRepository.save(appointment);
@@ -79,7 +80,7 @@ public class AppointmentService {
 
     public void cancelAppointment(Long id) {
         Appointment appointment = appointmentRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Appointment not found with id: " + id));
+                .orElseThrow(() -> new ResourceNotFoundException("Appointment not found with id: " + id));
 
         appointment.setStatus(Appointment.AppointmentStatus.CANCELLED);
         appointmentRepository.save(appointment);
@@ -87,18 +88,24 @@ public class AppointmentService {
 
     public void deleteAppointment(Long id) {
         if (!appointmentRepository.existsById(id)) {
-            throw new RuntimeException("Appointment not found with id: " + id);
+            throw new ResourceNotFoundException("Appointment not found with id: " + id);
         }
         appointmentRepository.deleteById(id);
     }
 
     public List<AppointmentDTO> getAppointmentsByClient(Long clientId) {
+        if (!userRepository.existsById(clientId)) {
+            throw new ResourceNotFoundException("Client not found with id: " + clientId);
+        }
         return appointmentRepository.findByClientId(clientId).stream()
                 .map(this::convertToDTO)
                 .collect(Collectors.toList());
     }
 
     public List<AppointmentDTO> getAppointmentsBySalon(Long salonId) {
+        if (!salonRepository.existsById(salonId)) {
+            throw new ResourceNotFoundException("Salon not found with id: " + salonId);
+        }
         return appointmentRepository.findBySalonId(salonId).stream()
                 .map(this::convertToDTO)
                 .collect(Collectors.toList());
@@ -111,12 +118,18 @@ public class AppointmentService {
     }
 
     public List<AppointmentDTO> getAppointmentsByService(Long serviceId) {
+        if (!serviceRepository.existsById(serviceId)) {
+            throw new ResourceNotFoundException("Service not found with id: " + serviceId);
+        }
         return appointmentRepository.findByServiceId(serviceId).stream()
                 .map(this::convertToDTO)
                 .collect(Collectors.toList());
     }
 
     public List<AppointmentDTO> getAppointmentsByServiceAndDate(Long serviceId, String date) {
+        if (!serviceRepository.existsById(serviceId)) {
+            throw new ResourceNotFoundException("Service not found with id: " + serviceId);
+        }
         // Parse date string (YYYY-MM-DD) and convert to LocalDateTime for start and end of day
         LocalDate localDate = LocalDate.parse(date);
         LocalDateTime startOfDay = localDate.atStartOfDay();

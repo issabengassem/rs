@@ -1,0 +1,1025 @@
+openapi: 3.0.3
+info:
+  title: ReserveCut Backend API
+  version: 1.0.0
+  description: |
+    Source-derived API contract for the ReserveCut Spring Boot backend.
+    Springdoc is not installed, so this file is the canonical TestSprite import artifact.
+servers:
+  - url: http://localhost:8080
+    description: Local development
+tags:
+  - name: System
+  - name: Authentication
+  - name: Users
+  - name: Salons
+  - name: Services
+  - name: Appointments
+  - name: Reviews
+  - name: Files
+  - name: Admin
+paths:
+  /:
+    get:
+      tags: [System]
+      summary: Get service information
+      security: []
+      responses:
+        '200':
+          description: Backend status and links
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/RootInfo' }
+  /api/health:
+    get:
+      tags: [System]
+      summary: Check backend health
+      security: []
+      responses:
+        '200':
+          description: Healthy service
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Health' }
+  /api/auth/google:
+    get:
+      tags: [Authentication]
+      summary: Get Google OAuth flow information
+      security: []
+      responses:
+        '200':
+          description: OAuth authorization information
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: { type: string }
+    post:
+      tags: [Authentication]
+      summary: Exchange a Google ID token for an application JWT
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/GoogleTokenRequest' }
+      responses:
+        '200': { $ref: '#/components/responses/AuthSuccess' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /api/users/register:
+    post:
+      tags: [Authentication, Users]
+      summary: Register a client or owner
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/UserRegister' }
+      responses:
+        '201':
+          description: User created
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/User' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+  /api/users/login:
+    post:
+      tags: [Authentication, Users]
+      summary: Log in with email and password
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/LoginRequest' }
+      responses:
+        '200': { $ref: '#/components/responses/AuthSuccess' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403':
+          description: Login rejected by a runtime authentication rule
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+  /api/users/oauth-callback:
+    get:
+      tags: [Authentication]
+      summary: Legacy Google OAuth callback placeholder
+      parameters:
+        - { name: code, in: query, required: false, schema: { type: string } }
+        - { name: state, in: query, required: false, schema: { type: string } }
+      responses:
+        '501':
+          description: Endpoint is intentionally not implemented
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /api/users:
+    get:
+      tags: [Users]
+      summary: List all users
+      responses:
+        '200':
+          description: User list
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/User' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /api/users/{id}:
+    parameters:
+      - $ref: '#/components/parameters/Id'
+    get:
+      tags: [Users]
+      summary: Get a user
+      responses:
+        '200':
+          description: User found
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/User' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+    put:
+      tags: [Users]
+      summary: Replace editable user fields
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/UserInput' }
+      responses:
+        '200':
+          description: Updated user
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/User' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+    delete:
+      tags: [Users]
+      summary: Delete a user
+      responses:
+        '204': { description: User deleted }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /api/users/role/{role}:
+    get:
+      tags: [Users]
+      summary: List users by role
+      parameters:
+        - name: role
+          in: path
+          required: true
+          schema: { $ref: '#/components/schemas/UserRole' }
+      responses:
+        '200':
+          description: Matching users
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/User' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /api/salons:
+    get:
+      tags: [Salons]
+      summary: List all salons
+      security: []
+      responses:
+        '200':
+          description: Salon list
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/Salon' }
+    post:
+      tags: [Salons]
+      summary: Create a salon for an owner
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SalonInput' }
+      responses:
+        '201':
+          description: Salon created
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Salon' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /api/salons/{id}:
+    parameters:
+      - $ref: '#/components/parameters/Id'
+    get:
+      tags: [Salons]
+      summary: Get salon details
+      security: []
+      responses:
+        '200':
+          description: Salon found
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Salon' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+    put:
+      tags: [Salons]
+      summary: Update a salon
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SalonInput' }
+      responses:
+        '200':
+          description: Updated salon
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Salon' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+    delete:
+      tags: [Salons]
+      summary: Delete a salon
+      responses:
+        '204': { description: Salon deleted }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /api/salons/city/{city}:
+    get:
+      tags: [Salons]
+      summary: List salons by city
+      security: []
+      parameters:
+        - { name: city, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: Matching salons
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/Salon' }
+  /api/salons/owner/{ownerId}:
+    get:
+      tags: [Salons]
+      summary: List salons belonging to an owner
+      security: []
+      parameters:
+        - { $ref: '#/components/parameters/OwnerPathId' }
+      responses:
+        '200':
+          description: Owner salon list
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/Salon' }
+  /api/salons/search:
+    get:
+      tags: [Salons]
+      summary: Search salons by name
+      security: []
+      parameters:
+        - { name: name, in: query, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: Matching salons
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/Salon' }
+  /api/salons/filter:
+    get:
+      tags: [Salons]
+      summary: Filter salons by any combination of name, service, and city
+      security: []
+      parameters:
+        - { name: name, in: query, required: false, schema: { type: string } }
+        - { name: serviceId, in: query, required: false, schema: { type: integer, format: int64 } }
+        - { name: city, in: query, required: false, schema: { type: string } }
+      responses:
+        '200':
+          description: Filtered salons
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/Salon' }
+  /api/salons/{id}/upload-image:
+    post:
+      tags: [Salons]
+      summary: Upload or replace a salon image
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [image]
+              properties:
+                image:
+                  type: string
+                  format: binary
+                  description: Image file, maximum 5 MiB
+      responses:
+        '200':
+          description: Salon with updated image path
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Salon' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /api/salons/{id}/image:
+    delete:
+      tags: [Salons]
+      summary: Delete a salon image
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      responses:
+        '204': { description: Image deleted }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /api/salons/{id}/update-image-url:
+    post:
+      tags: [Salons]
+      summary: Set a salon image to an HTTP(S) URL
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [imageUrl]
+              properties:
+                imageUrl: { type: string, format: uri }
+      responses:
+        '200':
+          description: Salon with updated image URL
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Salon' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /api/services:
+    get:
+      tags: [Services]
+      summary: List all bookable services
+      security: []
+      responses:
+        '200':
+          description: Service list
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/Service' }
+    post:
+      tags: [Services]
+      summary: Create a service for a salon
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ServiceInput' }
+      responses:
+        '201':
+          description: Service created
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Service' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /api/services/{id}:
+    parameters:
+      - $ref: '#/components/parameters/Id'
+    get:
+      tags: [Services]
+      summary: Get a service
+      security: []
+      responses:
+        '200':
+          description: Service found
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Service' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+    put:
+      tags: [Services]
+      summary: Update a service
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ServiceInput' }
+      responses:
+        '200':
+          description: Updated service
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Service' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+    delete:
+      tags: [Services]
+      summary: Delete a service
+      responses:
+        '204': { description: Service deleted }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /api/services/salon/{salonId}:
+    get:
+      tags: [Services]
+      summary: List services offered by a salon
+      security: []
+      parameters:
+        - { $ref: '#/components/parameters/SalonId' }
+      responses:
+        '200':
+          description: Salon service list
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/Service' }
+  /api/services/price:
+    get:
+      tags: [Services]
+      summary: List services priced at or below a maximum
+      security: []
+      parameters:
+        - { name: maxPrice, in: query, required: true, schema: { type: number, format: double, minimum: 0 } }
+      responses:
+        '200':
+          description: Matching services
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/Service' }
+  /api/appointments:
+    get:
+      tags: [Appointments]
+      summary: List all appointments
+      responses:
+        '200':
+          description: Appointment list
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/Appointment' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+    post:
+      tags: [Appointments]
+      summary: Create an appointment
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/AppointmentInput' }
+      responses:
+        '201':
+          description: Appointment created with default PENDING status when omitted
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Appointment' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /api/appointments/owner-create:
+    post:
+      tags: [Appointments]
+      summary: Owner creates an appointment for a client
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/AppointmentInput' }
+      responses:
+        '201':
+          description: Appointment created
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Appointment' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /api/appointments/{id}:
+    parameters:
+      - $ref: '#/components/parameters/Id'
+    get:
+      tags: [Appointments]
+      summary: Get an appointment
+      responses:
+        '200':
+          description: Appointment found
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Appointment' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+    delete:
+      tags: [Appointments]
+      summary: Permanently delete an appointment
+      responses:
+        '204': { description: Appointment deleted }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /api/appointments/{id}/status:
+    patch:
+      tags: [Appointments]
+      summary: Set appointment status
+      parameters:
+        - $ref: '#/components/parameters/Id'
+        - name: status
+          in: query
+          required: true
+          schema: { $ref: '#/components/schemas/AppointmentStatus' }
+      responses:
+        '200':
+          description: Updated appointment
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Appointment' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /api/appointments/{id}/cancel:
+    patch:
+      tags: [Appointments]
+      summary: Set appointment status to CANCELLED
+      parameters:
+        - $ref: '#/components/parameters/Id'
+      responses:
+        '200': { description: Appointment cancelled; empty body }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /api/appointments/client/{clientId}:
+    get:
+      tags: [Appointments]
+      summary: List a client's appointments
+      parameters:
+        - { name: clientId, in: path, required: true, schema: { type: integer, format: int64 } }
+      responses:
+        '200':
+          description: Client appointment list
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/Appointment' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /api/appointments/salon/{salonId}:
+    get:
+      tags: [Appointments]
+      summary: List a salon's appointments
+      parameters:
+        - { $ref: '#/components/parameters/SalonId' }
+      responses:
+        '200':
+          description: Salon appointment list
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/Appointment' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /api/appointments/status/{status}:
+    get:
+      tags: [Appointments]
+      summary: List appointments by status
+      parameters:
+        - name: status
+          in: path
+          required: true
+          schema: { $ref: '#/components/schemas/AppointmentStatus' }
+      responses:
+        '200':
+          description: Matching appointments
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/Appointment' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /api/appointments/service/{serviceId}:
+    get:
+      tags: [Appointments]
+      summary: List appointments for a service, optionally on a date
+      parameters:
+        - { name: serviceId, in: path, required: true, schema: { type: integer, format: int64 } }
+        - name: date
+          in: query
+          required: false
+          description: Calendar date used to calculate a full-day range
+          schema: { type: string, format: date }
+      responses:
+        '200':
+          description: Matching appointments
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/Appointment' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /api/reviews:
+    post:
+      tags: [Reviews]
+      summary: Create one review for the authenticated user and salon
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CreateReview' }
+      responses:
+        '201':
+          description: Review created
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Review' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '409':
+          description: User already reviewed this salon
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SimpleError' }
+  /api/reviews/salon/{salonId}:
+    get:
+      tags: [Reviews]
+      summary: List salon reviews newest first
+      security: []
+      parameters:
+        - { $ref: '#/components/parameters/SalonId' }
+      responses:
+        '200':
+          description: Review list
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/Review' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /api/reviews/salon/{salonId}/stats:
+    get:
+      tags: [Reviews]
+      summary: Get rounded average rating and total review count
+      security: []
+      parameters:
+        - { $ref: '#/components/parameters/SalonId' }
+      responses:
+        '200':
+          description: Rating statistics
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ReviewStats' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /api/reviews/{reviewId}:
+    delete:
+      tags: [Reviews]
+      summary: Delete the authenticated user's own review
+      parameters:
+        - { name: reviewId, in: path, required: true, schema: { type: integer, format: int64 } }
+      responses:
+        '200':
+          description: Review deleted
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Message' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /api/reviews/check/{salonId}:
+    get:
+      tags: [Reviews]
+      summary: Check whether the current user reviewed a salon
+      description: Returns both reviewed (canonical) and hasReviewed (backward-compatible alias).
+      parameters:
+        - { $ref: '#/components/parameters/SalonId' }
+      responses:
+        '200':
+          description: Review-presence result
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [reviewed, hasReviewed]
+                properties:
+                  reviewed: { type: boolean }
+                  hasReviewed: { type: boolean }
+  /api/files/salons/{fileName}:
+    get:
+      tags: [Files]
+      summary: Download a stored salon image
+      security: []
+      parameters:
+        - { name: fileName, in: path, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: Image or binary file
+          content:
+            image/*:
+              schema: { type: string, format: binary }
+            application/octet-stream:
+              schema: { type: string, format: binary }
+        '400': { $ref: '#/components/responses/BadRequest' }
+  /api/files/external-image:
+    get:
+      tags: [Files]
+      summary: Proxy an allowlisted Googleusercontent HTTPS image
+      security: []
+      parameters:
+        - name: url
+          in: query
+          required: true
+          schema: { type: string, format: uri }
+      responses:
+        '200':
+          description: Proxied image, cached publicly for seven days
+          content:
+            image/*:
+              schema: { type: string, format: binary }
+        '400': { $ref: '#/components/responses/BadRequest' }
+  /api/admin/import-salons:
+    post:
+      tags: [Admin]
+      summary: Import salons from a CSV file already on the backend filesystem
+      description: Requires an existing owner. Rows without phone or image are skipped.
+      parameters:
+        - { name: csvFilePath, in: query, required: true, schema: { type: string } }
+        - { $ref: '#/components/parameters/OwnerId' }
+      responses:
+        '200':
+          description: Import completed
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ImportResult' }
+        '400':
+          description: Import failed
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ImportResult' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  parameters:
+    Id:
+      name: id
+      in: path
+      required: true
+      schema: { type: integer, format: int64 }
+    SalonId:
+      name: salonId
+      in: path
+      required: true
+      schema: { type: integer, format: int64 }
+    OwnerId:
+      name: ownerId
+      in: query
+      required: true
+      schema: { type: integer, format: int64 }
+    OwnerPathId:
+      name: ownerId
+      in: path
+      required: true
+      schema: { type: integer, format: int64 }
+  responses:
+    AuthSuccess:
+      description: Authenticated; use accessToken as a Bearer token
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/AuthResponse' }
+    BadRequest:
+      description: Invalid input or invalid business relationship
+      content:
+        application/json:
+          schema:
+            oneOf:
+              - { $ref: '#/components/schemas/Error' }
+              - { $ref: '#/components/schemas/ValidationError' }
+    Unauthorized:
+      description: Missing/invalid authentication or invalid credentials
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+    Forbidden:
+      description: Authenticated user is not allowed to perform the action
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/SimpleError' }
+    NotFound:
+      description: Resource not found
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+  schemas:
+    UserRole:
+      type: string
+      enum: [CLIENT, OWNER]
+    AppointmentStatus:
+      type: string
+      enum: [PENDING, CONFIRMED, CANCELLED]
+    User:
+      type: object
+      required: [id, name, email, phone, role, createdAt]
+      properties:
+        id: { type: integer, format: int64 }
+        name: { type: string }
+        email: { type: string, format: email }
+        phone: { type: string }
+        role: { $ref: '#/components/schemas/UserRole' }
+        createdAt: { type: string, description: Usually yyyy-MM-dd HH:mm:ss; OAuth responses may use ISO-8601 }
+    UserInput:
+      type: object
+      required: [name, email, phone, role]
+      properties:
+        id: { type: integer, format: int64, readOnly: true }
+        name: { type: string, minLength: 1 }
+        email: { type: string, format: email }
+        phone: { type: string, minLength: 1 }
+        role: { $ref: '#/components/schemas/UserRole' }
+        createdAt: { type: string, readOnly: true }
+    UserRegister:
+      type: object
+      required: [name, email, password, phone, role]
+      properties:
+        id: { type: integer, format: int64, readOnly: true }
+        name: { type: string, minLength: 1 }
+        email: { type: string, format: email }
+        password: { type: string, format: password }
+        phone: { type: string, minLength: 1 }
+        role: { $ref: '#/components/schemas/UserRole' }
+        createdAt: { type: string, readOnly: true }
+    LoginRequest:
+      type: object
+      required: [email, password]
+      properties:
+        email: { type: string, format: email }
+        password: { type: string, format: password }
+    GoogleTokenRequest:
+      type: object
+      description: Supply either idToken or credential.
+      properties:
+        idToken: { type: string }
+        credential: { type: string }
+    AuthResponse:
+      type: object
+      required: [accessToken, user]
+      properties:
+        accessToken: { type: string }
+        user: { $ref: '#/components/schemas/User' }
+    Salon:
+      allOf:
+        - $ref: '#/components/schemas/SalonInput'
+        - type: object
+          required: [id]
+          properties:
+            id: { type: integer, format: int64 }
+            ownerName: { type: string }
+    SalonInput:
+      type: object
+      required: [name, address, city, phone, openingTime, closingTime, ownerId]
+      properties:
+        name: { type: string, minLength: 1 }
+        address: { type: string, minLength: 1 }
+        city: { type: string, minLength: 1 }
+        phone: { type: string, minLength: 1 }
+        description: { type: string, nullable: true }
+        openingTime: { type: string, example: '09:00' }
+        closingTime: { type: string, example: '19:00' }
+        ownerId: { type: integer, format: int64 }
+        ownerName: { type: string, readOnly: true }
+        imagePath: { type: string, nullable: true }
+        latitude: { type: number, format: double, nullable: true }
+        longitude: { type: number, format: double, nullable: true }
+    Service:
+      allOf:
+        - $ref: '#/components/schemas/ServiceInput'
+        - type: object
+          required: [id]
+          properties:
+            id: { type: integer, format: int64 }
+            salonName: { type: string }
+    ServiceInput:
+      type: object
+      required: [name, price, durationMinutes, salonId]
+      properties:
+        name: { type: string, minLength: 1 }
+        description: { type: string, nullable: true }
+        price: { type: number, format: double, exclusiveMinimum: true, minimum: 0 }
+        durationMinutes: { type: integer, exclusiveMinimum: true, minimum: 0 }
+        salonId: { type: integer, format: int64 }
+        salonName: { type: string, readOnly: true }
+    Appointment:
+      allOf:
+        - $ref: '#/components/schemas/AppointmentInput'
+        - type: object
+          required: [id, status]
+          properties:
+            id: { type: integer, format: int64 }
+            status: { $ref: '#/components/schemas/AppointmentStatus' }
+            clientName: { type: string }
+            salonName: { type: string }
+            serviceName: { type: string }
+            servicePrice: { type: number, format: double }
+    AppointmentInput:
+      type: object
+      required: [appointmentDateTime, clientId, salonId, serviceId]
+      properties:
+        appointmentDateTime:
+          type: string
+          pattern: '^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}$'
+          example: '2026-09-15T14:30'
+        status: { $ref: '#/components/schemas/AppointmentStatus' }
+        notes: { type: string, nullable: true, maxLength: 500 }
+        clientId: { type: integer, format: int64 }
+        salonId: { type: integer, format: int64 }
+        serviceId: { type: integer, format: int64 }
+        clientName: { type: string, readOnly: true }
+        salonName: { type: string, readOnly: true }
+        serviceName: { type: string, readOnly: true }
+        servicePrice: { type: number, format: double, readOnly: true }
+    CreateReview:
+      type: object
+      required: [salonId, rating]
+      properties:
+        salonId: { type: integer, format: int64 }
+        rating: { type: integer, minimum: 1, maximum: 5 }
+        comment: { type: string, minLength: 3, maxLength: 1000, nullable: true }
+    Review:
+      type: object
+      required: [id, rating, createdAt, userName, userId, salonId]
+      properties:
+        id: { type: integer, format: int64 }
+        rating: { type: integer, minimum: 1, maximum: 5 }
+        comment: { type: string, nullable: true }
+        createdAt: { type: string, format: date-time }
+        userName: { type: string }
+        userId: { type: integer, format: int64 }
+        salonId: { type: integer, format: int64 }
+    ReviewStats:
+      type: object
+      required: [averageRating, totalReviews]
+      properties:
+        averageRating: { type: number, format: double, minimum: 0, maximum: 5 }
+        totalReviews: { type: integer, format: int64, minimum: 0 }
+    RootInfo:
+      type: object
+      properties:
+        service: { type: string }
+        status: { type: string }
+        message: { type: string }
+        frontend: { type: string, format: uri }
+    Health:
+      type: object
+      required: [service, status, timestamp]
+      properties:
+        service: { type: string }
+        status: { type: string, enum: [UP] }
+        timestamp: { type: string, format: date-time }
+    ImportResult:
+      type: object
+      required: [success, message]
+      properties:
+        success: { type: boolean }
+        message: { type: string }
+    Message:
+      type: object
+      properties:
+        message: { type: string }
+    SimpleError:
+      type: object
+      properties:
+        error: { type: string }
+    Error:
+      type: object
+      properties:
+        timestamp: { type: string, format: date-time }
+        status: { type: integer }
+        error: { type: string }
+        message: { type: string }
+    ValidationError:
+      allOf:
+        - $ref: '#/components/schemas/Error'
+        - type: object
+          properties:
+            errors:
+              type: object
+              additionalProperties: { type: string }
+security:
+  - bearerAuth: []

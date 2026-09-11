@@ -3,6 +3,7 @@ package com.example.backend.services;
 import com.example.backend.dtos.SalonDTO;
 import com.example.backend.entities.Salon;
 import com.example.backend.entities.User;
+import com.example.backend.exceptions.ResourceNotFoundException;
 import com.example.backend.repositories.SalonRepository;
 import com.example.backend.repositories.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -31,13 +32,13 @@ public class SalonService {
 
     public SalonDTO getSalonById(Long id) {
         Salon salon = salonRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Salon not found with id: " + id));
+                .orElseThrow(() -> new ResourceNotFoundException("Salon not found with id: " + id));
         return convertToDTO(salon);
     }
 
     public SalonDTO createSalon(SalonDTO salonDTO) {
         User owner = userRepository.findById(salonDTO.getOwnerId())
-                .orElseThrow(() -> new RuntimeException("Owner not found with id: " + salonDTO.getOwnerId()));
+                .orElseThrow(() -> new ResourceNotFoundException("Owner not found with id: " + salonDTO.getOwnerId()));
 
         if (owner.getRole() != User.UserRole.OWNER) {
             throw new RuntimeException("User is not an owner");
@@ -51,7 +52,7 @@ public class SalonService {
     // CHANGED: New method to create salon with optional image in one operation
     public SalonDTO createSalonWithImage(SalonDTO salonDTO, org.springframework.web.multipart.MultipartFile image) {
         User owner = userRepository.findById(salonDTO.getOwnerId())
-                .orElseThrow(() -> new RuntimeException("Owner not found with id: " + salonDTO.getOwnerId()));
+                .orElseThrow(() -> new ResourceNotFoundException("Owner not found with id: " + salonDTO.getOwnerId()));
 
         if (owner.getRole() != User.UserRole.OWNER) {
             throw new RuntimeException("User is not an owner");
@@ -82,7 +83,7 @@ public class SalonService {
 
     public SalonDTO updateSalon(Long id, SalonDTO salonDTO) {
         Salon salon = salonRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Salon not found with id: " + id));
+                .orElseThrow(() -> new ResourceNotFoundException("Salon not found with id: " + id));
 
         salon.setName(salonDTO.getName());
         salon.setAddress(salonDTO.getAddress());
@@ -100,7 +101,7 @@ public class SalonService {
 
     public void deleteSalon(Long id) {
         Salon salon = salonRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Salon not found with id: " + id));
+                .orElseThrow(() -> new ResourceNotFoundException("Salon not found with id: " + id));
 
         // Delete the image file if exists
         if (salon.getImagePath() != null && !salon.getImagePath().isEmpty()) {
@@ -122,7 +123,7 @@ public class SalonService {
 
     public List<SalonDTO> getSalonsByOwner(Long ownerId) {
         User owner = userRepository.findById(ownerId)
-                .orElseThrow(() -> new RuntimeException("Owner not found with id: " + ownerId));
+                .orElseThrow(() -> new ResourceNotFoundException("Owner not found with id: " + ownerId));
 
         return salonRepository.findByOwner(owner).stream()
                 .map(this::convertToDTO)
@@ -168,7 +169,7 @@ public class SalonService {
 
     public SalonDTO uploadSalonImage(Long salonId, org.springframework.web.multipart.MultipartFile file) {
         Salon salon = salonRepository.findById(salonId)
-                .orElseThrow(() -> new RuntimeException("Salon not found with id: " + salonId));
+                .orElseThrow(() -> new ResourceNotFoundException("Salon not found with id: " + salonId));
 
         // Delete old image if exists and is a local file (not a URL)
         if (salon.getImagePath() != null && !salon.getImagePath().isEmpty()) {
@@ -192,7 +193,7 @@ public class SalonService {
 
     public void deleteSalonImage(Long salonId) {
         Salon salon = salonRepository.findById(salonId)
-                .orElseThrow(() -> new RuntimeException("Salon not found with id: " + salonId));
+                .orElseThrow(() -> new ResourceNotFoundException("Salon not found with id: " + salonId));
 
         if (salon.getImagePath() != null && !salon.getImagePath().isEmpty()) {
             // Only delete file if it's a local file (not a URL)
@@ -210,7 +211,7 @@ public class SalonService {
 
     public SalonDTO updateSalonImageUrl(Long salonId, String imageUrl) {
         Salon salon = salonRepository.findById(salonId)
-                .orElseThrow(() -> new RuntimeException("Salon not found with id: " + salonId));
+                .orElseThrow(() -> new ResourceNotFoundException("Salon not found with id: " + salonId));
 
         // Delete old image file if it exists and is not a URL
         if (salon.getImagePath() != null && !salon.getImagePath().isEmpty()) {

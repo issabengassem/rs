@@ -1,0 +1,25 @@
+{
+  "$schema": "https://raw.githubusercontent.com/TestSprite/testsprite-cli/v0.10.0/schemas/plan.schema.json",
+  "projectId": "65ec9737-54d0-4de0-b4ac-88ff24a2f6e9",
+  "type": "frontend",
+  "name": "Browse and filter public salons",
+  "description": "A visitor can browse the salon directory and filter it by name.",
+  "planSteps": [
+    {
+      "type": "action",
+      "description": "Navigate to /salons and wait for salon cards to finish loading"
+    },
+    {
+      "type": "assertion",
+      "description": "Verify the page shows the salon named Haircut House and the city Casablanca"
+    },
+    {
+      "type": "action",
+      "description": "Enter Haircut in the search-by-name field"
+    },
+    {
+      "type": "assertion",
+      "description": "Verify the filtered results still show Haircut House and no error toast is visible"
+    }
+  ]
+}

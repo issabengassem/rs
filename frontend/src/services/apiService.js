@@ -18,6 +18,15 @@ export const getBackendBaseUrl = () => {
     return envUrl.replace(/\/$/, "");
   }
   // 2) Local development
+  // Keep API calls same-origin so CRA's proxy can forward them to the local
+  // backend. This is also required when the frontend is reached through a
+  // TestSprite tunnel: the runner cannot reach our machine's port 8080
+  // directly, but the tunnel can proxy the frontend's /api requests.
+  if (isLocalDevelopment() && process.env.NODE_ENV === "development") {
+    return "";
+  }
+  // A production build served locally does not have CRA's proxy. Preserve
+  // the direct backend URL for that case.
   if (isLocalDevelopment()) {
     const protocol = window.location.protocol || "http:";
     return `${protocol}//${window.location.hostname}:8080`;

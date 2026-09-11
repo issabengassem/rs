@@ -1,0 +1,25 @@
+{
+  "$schema": "https://raw.githubusercontent.com/TestSprite/testsprite-cli/v0.10.0/schemas/plan.schema.json",
+  "projectId": "65ec9737-54d0-4de0-b4ac-88ff24a2f6e9",
+  "type": "frontend",
+  "name": "Owner opens managed salon",
+  "description": "A salon owner can sign in and review a listed salon from the owner dashboard.",
+  "planSteps": [
+    {
+      "type": "action",
+      "description": "Navigate to /login"
+    },
+    {
+      "type": "action",
+      "description": "Fill Email with owner@example.com and Mot de passe with password123"
+    },
+    {
+      "type": "action",
+      "description": "Click the Se connecter button"
+    },
+    {
+      "type": "assertion",
+      "description": "Verify the browser navigates to /mes-salons and the page shows Haircut House"
+    }
+  ]
+}
