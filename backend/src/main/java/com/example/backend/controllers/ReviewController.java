@@ -3,6 +3,7 @@ package com.example.backend.controllers;
 import com.example.backend.dtos.CreateReviewDTO;
 import com.example.backend.dtos.ReviewResponseDTO;
 import com.example.backend.entities.User;
+import com.example.backend.exceptions.ResourceNotFoundException;
 import com.example.backend.repositories.UserRepository;
 import com.example.backend.services.ReviewService;
 import jakarta.validation.Valid;
@@ -37,6 +38,9 @@ public class ReviewController {
             return ResponseEntity.status(HttpStatus.CREATED).body(review);
         } catch (IllegalStateException e) {
             return ResponseEntity.status(HttpStatus.CONFLICT)
+                    .body(Map.of("error", e.getMessage()));
+        } catch (ResourceNotFoundException e) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND)
                     .body(Map.of("error", e.getMessage()));
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST)
