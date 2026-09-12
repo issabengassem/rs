@@ -1,5 +1,6 @@
 package com.example.backend.services;
 
+import com.example.backend.exceptions.ResourceNotFoundException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
@@ -94,6 +95,16 @@ public class FileStorageService {
     }
 
     public Path loadFile(String fileName) {
-        return this.fileStorageLocation.resolve(fileName).normalize();
+        Path filePath = this.fileStorageLocation.resolve(fileName).normalize();
+
+        if (!filePath.startsWith(this.fileStorageLocation)) {
+            throw new IllegalArgumentException("Invalid file path");
+        }
+
+        if (!Files.isRegularFile(filePath) || !Files.isReadable(filePath)) {
+            throw new ResourceNotFoundException("File not found: " + fileName);
+        }
+
+        return filePath;
     }
 }

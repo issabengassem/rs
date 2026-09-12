@@ -734,6 +734,7 @@ paths:
             application/octet-stream:
               schema: { type: string, format: binary }
         '400': { $ref: '#/components/responses/BadRequest' }
+        '404': { $ref: '#/components/responses/NotFound' }
   /api/files/external-image:
     get:
       tags: [Files]

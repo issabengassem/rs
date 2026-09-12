@@ -1,5 +1,6 @@
 package com.example.backend.controllers;
 
+import com.example.backend.exceptions.ResourceNotFoundException;
 import com.example.backend.services.FileStorageService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.io.Resource;
@@ -35,26 +36,24 @@ public class FileController {
             Path filePath = fileStorageService.loadFile(fileName);
             Resource resource = new UrlResource(filePath.toUri());
 
-            if (resource.exists() && resource.isReadable()) {
-                // Try to determine file's content type
-                String contentType = null;
-                try {
-                    contentType = java.nio.file.Files.probeContentType(filePath);
-                } catch (IOException ex) {
-                    contentType = "application/octet-stream";
-                }
-
-                if (contentType == null) {
-                    contentType = "application/octet-stream";
-                }
-
-                return ResponseEntity.ok()
-                        .contentType(MediaType.parseMediaType(contentType))
-                        .header(HttpHeaders.CONTENT_DISPOSITION, "inline; filename=\"" + resource.getFilename() + "\"")
-                        .body(resource);
-            } else {
-                throw new RuntimeException("File not found: " + fileName);
+            // Try to determine file's content type
+            String contentType = null;
+            try {
+                contentType = java.nio.file.Files.probeContentType(filePath);
+            } catch (IOException ex) {
+                contentType = "application/octet-stream";
             }
+
+            if (contentType == null) {
+                contentType = "application/octet-stream";
+            }
+
+            return ResponseEntity.ok()
+                    .contentType(MediaType.parseMediaType(contentType))
+                    .header(HttpHeaders.CONTENT_DISPOSITION, "inline; filename=\"" + resource.getFilename() + "\"")
+                    .body(resource);
+        } catch (ResourceNotFoundException ex) {
+            throw ex;
         } catch (Exception ex) {
             throw new RuntimeException("Error loading file: " + fileName, ex);
         }
